@@ -1,0 +1,7 @@
+[package]
+name = "id_age"
+type = "bin"
+authors = ["zkage"]
+compiler_version = ">=1.0.0"
+
+[dependencies]

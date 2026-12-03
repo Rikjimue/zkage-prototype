@@ -1,0 +1,37 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Name}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="{{.WalletOrigin}}/agecheck.js"></script>
+<script src="/static/forum.js" defer></script>
+</head>
+<body class="theme-{{.Theme}}" data-min-age="{{.MinAge}}" data-wallet="{{.WalletOrigin}}">
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/">
+      <span class="mark" aria-hidden="true">{{if eq .Theme "cellar"}}❦{{else}}☾{{end}}</span>
+      <span class="brand-name">{{.Name}}</span>
+      <span class="age-badge" title="Members proved they are {{.MinAge}} or older">{{.MinAge}}+</span>
+    </a>
+    <nav>
+      <a href="/">Board</a>
+      <a href="/privacy">What we know</a>
+      {{if .User}}<span class="who"><span class="avatar sm {{avclass .User}}" aria-hidden="true">{{initial .User}}</span>@{{.User}}</span><button class="link" id="logout">Sign out</button>{{end}}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{{end}}
+
+{{define "foot"}}
+</main>
+<footer class="wrap foot">
+  <span>Demo relying party for the ZK age verification prototype</span>
+  <span>site id <code>{{.Origin}}</code></span>
+</footer>
+</body>
+</html>
+{{end}}

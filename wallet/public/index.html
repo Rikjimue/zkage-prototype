@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZK Age Wallet</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/wallet.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-row">
+    <a class="logo" href="/"><img src="/icon.svg" alt="" width="26" height="26">ZK Age Wallet</a>
+    <span class="origin-chip" title="The wallet runs on its own origin"><span class="dot" aria-hidden="true"></span><span id="origin"></span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Private age verification</p>
+    <h1>Prove your age.<br>Share nothing else.</h1>
+    <p class="lede">Sites get a yes or a no, plus a pseudonym that changes from site to site. Your name, birthdate and ID number stay here.</p>
+  </section>
+
+  <div class="layout">
+    <aside class="card-col">
+      <div class="agecard" id="agecard" data-state="empty">
+        <div class="agecard-top">
+          <span class="agecard-label">Age credential</span>
+          <span class="agecard-mode" id="cred-mode">Not set up</span>
+        </div>
+        <div class="agecard-flags" id="cred-flags">
+          <span class="flag">16+</span><span class="flag">18+</span><span class="flag">21+</span>
+        </div>
+        <div class="agecard-foot">
+          <div><small>Issuer</small><b id="cred-issuer">—</b></div>
+          <div><small>Epoch</small><b id="cred-epoch">—</b></div>
+          <div><small>Expires</small><b id="cred-expiry">—</b></div>
+        </div>
+      </div>
+      <ul class="facts">
+        <li><b>Inside:</b> age flags, an expiry month, a revocation epoch and a hidden link secret.</li>
+        <li><b>Never inside:</b> your name, birthdate or ID number.</li>
+      </ul>
+    </aside>
+
+    <div class="main-col">
+      <!-- Shown once a credential exists -->
+      <section id="credential-view" hidden>
+        <h2 class="section-title">Use it</h2>
+        <div class="sites" id="demo-sites"></div>
+
+        <h2 class="section-title">Activity</h2>
+        <ul class="history" id="history"></ul>
+
+        <details class="danger-zone">
+          <summary>Delete this wallet</summary>
+          <p>Removes the credential and wallet settings from this browser. Accounts you opened stay open.</p>
+          <button class="btn btn-danger" id="reset">Delete wallet</button>
+        </details>
+      </section>
+
+      <!-- Shown until a credential exists -->
+      <section id="setup" hidden>
+        <ol class="steps">
+          <li class="step" id="step-1">
+            <div class="step-head"><span class="num">1</span><h2>Protect your wallet</h2></div>
+            <div class="step-body">
+              <p>Your credential is encrypted with a key that only your device's unlock can release: Windows Hello, Touch ID or your device PIN.</p>
+              <button class="btn btn-primary" id="btn-passkey">Set up with a passkey</button>
+              <details class="fallback" id="fallback">
+                <summary>Can't use a passkey? Use a passphrase</summary>
+                <p class="warn">Weaker. A passphrase can be shared along with your browser data, so it doesn't tie the credential to this device or to you. Use it only if your device has no passkey support.</p>
+                <form id="pass-setup" class="fields">
+                  <input type="password" id="passphrase" placeholder="Passphrase (12+ characters)" autocomplete="new-password" minlength="12" required>
+                  <input type="password" id="passphrase2" placeholder="Type it again" autocomplete="new-password" minlength="12" required>
+                  <button class="btn btn-secondary" type="submit" id="btn-passphrase">Use passphrase</button>
+                </form>
+              </details>
+              <p class="done-note" id="step-1-done" hidden></p>
+            </div>
+          </li>
+
+          <li class="step" id="step-2">
+            <div class="step-head"><span class="num">2</span><h2>Get a test ID</h2></div>
+            <div class="step-body">
+              <p>The <strong>Mock Government of Testland</strong> stands in for a passport or driver's licence. It signs your test ID with ECDSA P-256, as real ones do.</p>
+              <form id="mock-form" class="fields">
+                <input id="mock-name" placeholder="Full name" required maxlength="80" autocomplete="off">
+                <input id="mock-birthdate" type="date" required aria-label="Birthdate">
+                <button class="btn btn-secondary" type="submit">Issue test ID</button>
+              </form>
+              <div class="idcard" id="idcard" hidden></div>
+            </div>
+          </li>
+
+          <li class="step" id="step-3">
+            <div class="step-head"><span class="num">3</span><h2>Get your age credential</h2></div>
+            <div class="step-body">
+              <p>Your wallet proves in zero knowledge that your ID is government-signed and shows you over 16, 18 or 21. The issuer checks the proof and signs your credential. <strong>Your ID never leaves this browser.</strong></p>
+              <form id="issue-form" class="fields">
+                <input type="password" id="issue-pass" placeholder="Wallet passphrase" autocomplete="current-password" hidden>
+                <button class="btn btn-primary" type="submit" id="btn-issue">Get credential</button>
+              </form>
+              <div class="progress" id="issue-progress" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <div><b id="progress-title"></b><span id="progress-detail"></span></div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<footer class="wrap foot">
+  <span>Prototype</span>
+  <span>BBS blind signatures · per-site pseudonyms · Noir prove-to-issue</span>
+</footer>
+</body>
+</html>

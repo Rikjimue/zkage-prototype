@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZK Age Wallet · Request</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/present.js"></script>
+</head>
+<body class="popup">
+<header class="bar">
+  <div class="bar-row">
+    <span class="logo"><img src="/icon.svg" alt="" width="24" height="24">ZK Age Wallet</span>
+  </div>
+</header>
+<main>
+  <div id="waiting" class="popup-state">
+    <span class="spinner spinner-center" aria-hidden="true"></span>
+    <p class="muted">Waiting for the site's request…</p>
+  </div>
+
+  <div id="no-opener" class="popup-state" hidden>
+    <div class="big" aria-hidden="true">?</div>
+    <h1>No request</h1>
+    <p class="muted">This window opens when a website asks you to prove your age.</p>
+    <a class="btn btn-primary" href="/">Open wallet</a>
+  </div>
+
+  <div id="no-credential" class="popup-state" hidden>
+    <div class="big" aria-hidden="true">+</div>
+    <h1>No age credential yet</h1>
+    <p class="muted">Set up your wallet and get a credential first. It takes about a minute.</p>
+    <a class="btn btn-primary" href="/" target="_blank" rel="noopener">Set up wallet</a>
+    <button class="btn btn-ghost" id="close-no-cred">Close</button>
+  </div>
+
+  <div id="request" hidden>
+    <div class="req-from">
+      <span class="req-avatar" id="req-avatar" aria-hidden="true"></span>
+      <div><p class="req-label">Request from</p><div class="req-site" id="req-site"></div></div>
+    </div>
+    <h1 id="req-title"></h1>
+
+    <div class="share" id="share">
+      <h2>This site receives</h2>
+      <ul class="yes-list" id="share-list"></ul>
+      <hr>
+      <h2>It never receives</h2>
+      <ul class="no-list">
+        <li>Your name, birthdate or ID number</li>
+        <li>Your exact age</li>
+        <li>Anything that links you across sites</li>
+      </ul>
+    </div>
+
+    <div id="not-eligible" class="notice err" hidden></div>
+
+    <form id="pass-form" class="fields" hidden>
+      <input type="password" id="pass" placeholder="Wallet passphrase" autocomplete="current-password">
+    </form>
+
+    <div id="unlock-error" class="notice err" role="alert" hidden></div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" id="deny">Deny</button>
+      <button class="btn btn-primary" id="approve">Approve</button>
+    </div>
+    <p class="muted small unlock-note" id="unlock-note"></p>
+  </div>
+
+  <div id="done" class="popup-state" hidden>
+    <div class="big" aria-hidden="true">✓</div>
+    <h1>Proof sent</h1>
+    <p class="muted">The site received your proof. This window will close.</p>
+  </div>
+</main>
+</body>
+</html>

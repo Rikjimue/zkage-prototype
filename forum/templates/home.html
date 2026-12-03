@@ -1,0 +1,53 @@
+{{template "head" .}}
+<section class="hero">
+  <p class="eyebrow">{{.MinAge}}+ only · age checked with zero-knowledge proofs</p>
+  <h1>{{.Tagline}}</h1>
+  <p class="sub">{{.Members}} member{{if ne .Members 1}}s{{end}}. We know each one is over {{.MinAge}}, and nothing else about them.</p>
+</section>
+
+<div class="grid">
+  <section class="card join">
+    {{if .User}}
+      <h2>Post to the board</h2>
+      <form id="post-form" class="stack">
+        <textarea id="post-text" maxlength="500" rows="4" placeholder="Say something…" required></textarea>
+        <button type="submit" class="btn">Post as @{{.User}}</button>
+      </form>
+    {{else}}
+      <h2>Join {{.Name}}</h2>
+      <p class="muted">Prove you're {{.MinAge}} or older with your ZK Age Wallet. We get a yes and a pseudonym that only works on this site.</p>
+      <form id="join-form" class="stack">
+        <label for="username">Pick a username</label>
+        <input id="username" autocomplete="off" pattern="[A-Za-z0-9_]{3,20}" placeholder="3–20 letters, numbers or _" required>
+        <button type="submit" class="btn" id="join-btn">Verify age &amp; join</button>
+      </form>
+      <p class="hint">No wallet yet? <a href="{{.WalletOrigin}}" target="_blank" rel="noopener">Set one up</a>, then come back.</p>
+    {{end}}
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="card how">
+    <h2>What happens when you join</h2>
+    <ol class="how-steps">
+      <li><b>One-time challenge.</b> We ask our verifier for a fresh challenge.</li>
+      <li><b>Your wallet asks you.</b> It opens, unlocks with Windows Hello, Touch ID or your passphrase, and builds a proof.</li>
+      <li><b>We learn one fact.</b> <em>Over {{.MinAge}}: yes</em>, plus a pseudonym that only exists on this site.</li>
+      <li><b>Limited sharing.</b> One credential opens at most {{.MaxAccounts}} accounts here.</li>
+    </ol>
+  </section>
+</div>
+
+<section class="board">
+  <div class="board-head"><h2>Board</h2><span class="muted">{{len .Posts}} recent</span></div>
+  {{if not .Posts}}<p class="empty">No posts yet. Join and say hello.</p>{{end}}
+  {{range .Posts}}
+  <article class="post">
+    <span class="avatar {{avclass .User}}" aria-hidden="true">{{initial .User}}</span>
+    <div>
+      <div class="meta"><strong>@{{.User}}</strong><span>{{ago .At}}</span></div>
+      <p>{{.Text}}</p>
+    </div>
+  </article>
+  {{end}}
+</section>
+{{template "foot" .}}

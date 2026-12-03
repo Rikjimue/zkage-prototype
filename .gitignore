@@ -1,0 +1,10 @@
+node_modules/
+bin/
+data/
+# Built by `npm run build` (scripts/build-wallet.mjs)
+wallet/public/zkage-crypto.js
+wallet/public/zk/
+# nargo output; the compiled circuit is circuits/id_age.json
+circuits/id_age/target/
+__pycache__/
+*.tmp

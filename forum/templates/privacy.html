@@ -1,0 +1,42 @@
+{{template "head" .}}
+<section class="hero">
+  <p class="eyebrow">Transparency</p>
+  <h1>Everything we know about our members</h1>
+  <p class="sub">This is the complete member table this site stores, and everything the shared verifier holds for this site.</p>
+</section>
+
+<section class="card never-card">
+  <h2>Never received</h2>
+  <ul class="never">
+    <li>Names</li><li>Birthdates</li><li>ID numbers</li><li>Photos</li><li>Your accounts on other sites</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Member table <span class="count">{{.Members}}</span></h2>
+  {{if .Rows}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Username</th><th>Site pseudonym</th><th>Joined (UTC)</th></tr></thead>
+    <tbody>
+    {{range .Rows}}<tr><td>@{{.Username}}</td><td><code title="{{.Pseudonym}}">{{short .Pseudonym}}</code></td><td>{{ago .Created}}</td></tr>{{end}}
+    </tbody>
+  </table></div>
+  <p class="hint">Members who share a pseudonym joined with the same credential. Another site sees a different pseudonym for the same person.</p>
+  {{else}}<p class="empty">No members yet.</p>{{end}}
+</section>
+
+<section class="card">
+  <h2>Verifier records for this site</h2>
+  {{if .Verifier}}
+    {{if .Verifier.Pseudonyms}}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Pseudonym</th><th>Accounts</th><th>Rejected signups</th><th>First seen</th></tr></thead>
+      <tbody>
+      {{range $p, $e := .Verifier.Pseudonyms}}<tr><td><code title="{{$p}}">{{short $p}}</code></td><td><span class="meter" data-full="{{if ge $e.Accounts $.MaxAccounts}}yes{{end}}">{{$e.Accounts}} / {{$.MaxAccounts}}</span></td><td>{{$e.Rejected}}</td><td>{{$e.FirstSeen}}</td></tr>{{end}}
+      </tbody>
+    </table></div>
+    {{else}}<p class="empty">No verifications yet.</p>{{end}}
+    {{if .Verifier.Flags}}<p class="flag">{{len .Verifier.Flags}} signup attempt(s) blocked by the account cap.</p>{{end}}
+  {{else}}<p class="empty">Verifier unavailable.</p>{{end}}
+</section>
+{{template "foot" .}}

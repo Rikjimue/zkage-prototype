@@ -1,0 +1,27 @@
+{
+  "name": "zkage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-preserving age verification prototype (BBS blind signatures, per-site pseudonyms, Noir prove-to-issue)",
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "build": "node scripts/build-wallet.mjs",
+    "build:circuit": "bash circuits/build.sh",
+    "test": "node --test test/crypto.test.mjs test/idproof.test.mjs",
+    "e2e": "node test/e2e.mjs",
+    "e2e:all": "node test/e2e.mjs --with-revocation"
+  },
+  "dependencies": {
+    "@aztec/bb.js": "5.3.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@noir-lang/noir_js": "1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
