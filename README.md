@@ -14,12 +14,14 @@ The full design, with what is proven and what is trusted, is in [docs/design.md]
 
 ## Quick start
 
-Requirements: **Node 20+** and **Go 1.22+**. No database. Works on Windows, macOS and Linux.
+Requirements: **Node 20.19+** (with npm) and **Go 1.22+**. No database. Works on Linux, macOS and Windows.
 
 ```bash
-npm install
-npm start
+./start.sh        # Linux / macOS (run.sh does the same)
+npm start         # any OS, after npm install
 ```
+
+`start.sh` checks the toolchain and says what's missing, finds Go in `/usr/local/go/bin`, and reinstalls `node_modules` if it was installed on another OS (for example a folder shared with Windows).
 
 | Port | Service | Language |
 | --- | --- | --- |
@@ -30,7 +32,7 @@ npm start
 | 4003 | Mock government (signs test IDs) | Go |
 | 4010 | Verifier | Node |
 
-Ports busy? `ZKAGE_PORT_BASE=5000 npm start` moves them all to 5000–5010. `DATA_DIR` moves the state folder (default `data/`).
+Ports busy? `ZKAGE_PORT_BASE=5000 ./start.sh` moves them all to 5000–5010. Avoid bases that land on ports browsers block, such as 6000 (X11) or 6665–6669 (IRC). `DATA_DIR` moves the state folder (default `data/`). Settings can also go in a `.env` file next to `start.sh`.
 
 The first `npm start` builds the wallet assets, including ~25 MB of prover setup data (the CRS) copied from `~/.bb-crs` or downloaded once from Aztec's CDN. After that the wallet serves it itself, so issuing a credential contacts no third party.
 
@@ -41,6 +43,33 @@ The first `npm start` builds the wallet assets, including ~25 MB of prover setup
 3. Open **http://localhost:4002**, pick a username, click **Verify age & join**. Approve in the wallet popup.
 4. Sign out and join again with new usernames. The **4th** account is rejected: *limit reached*.
 5. Open **http://localhost:4004** (21+). Use a birthdate between 18 and 21 to see the wallet refuse. Use an older one and compare pseudonyms on each site's **What we know** page; they differ.
+
+### Running on a Linux server (Ubuntu)
+
+Browsers only allow passkeys and Web Crypto on HTTPS (or `localhost`), so a server needs HTTPS in front of the demo. Each part also needs its own hostname, because the wallet must be a different origin from every site. Server mode does this: set `ZKAGE_DOMAIN` and the services listen on `127.0.0.1` only, behind a reverse proxy at:
+
+| Public URL | Service | Internal port |
+| --- | --- | --- |
+| `https://wallet.<domain>` | Wallet | 4001 |
+| `https://issuer.<domain>` | Issuer | 4000 |
+| `https://gov.<domain>` | Mock government | 4003 |
+| `https://forum.<domain>` | Night Owls Forum | 4002 |
+| `https://cellar.<domain>` | Vintage Cellar Club | 4004 |
+| — | Verifier (only the forums call it) | 4010 |
+
+1. **DNS:** point the five hostnames (or a wildcard `*.<domain>`) at the server. Open ports 80 and 443.
+2. **Toolchain:** Ubuntu's own `nodejs` and `golang-go` packages are too old.
+   - **Node.js:** install 22 LTS from [NodeSource](https://github.com/nodesource/distributions) or [nodejs.org](https://nodejs.org).
+   - **Go:** install 1.22+ from [go.dev/dl](https://go.dev/dl/) into `/usr/local/go`.
+3. **Code:** clone the repository to `/opt/zkage`.
+4. **Settings:** copy `deploy/zkage.env.example` to `/opt/zkage/.env`.
+   - Set `ZKAGE_DOMAIN`.
+   - Optionally set `ADMIN_TOKEN` (`openssl rand -hex 32`). Without it the issuer's revocation endpoint is disabled.
+5. **Try it in the foreground:** run `./start.sh` and look for `demo is running for <domain>`.
+6. **HTTPS:** install [Caddy](https://caddyserver.com/docs/install#debian-ubuntu-raspbian) and use [`deploy/Caddyfile`](deploy/Caddyfile). Caddy gets and renews the certificates itself.
+7. **Run as a service:** use [`deploy/zkage.service`](deploy/zkage.service). Its header lists the commands, and logs go to `journalctl -u zkage -f`. If any service crashes, the whole demo stops and systemd restarts it.
+
+Any public URL can be overridden (`WALLET_ORIGIN`, `ISSUER_URL`, `MOCKGOV_URL`, `FORUM_ORIGIN`, `CELLAR_ORIGIN`) if you use other hostnames. To run the end-to-end test against a server, see [Tests](#tests).
 
 ### Passkey support (PRF extension)
 
@@ -124,7 +153,7 @@ No system can stop an adult from verifying *on someone's behalf* (a proxy). This
 
 ```bash
 npm test          # BBS wrapper + Noir circuit, real proofs (~1 min, no services needed)
-npm start         # in another terminal, then:
+./start.sh        # (or npm start) in another terminal, then:
 npm run e2e       # 13 end-to-end checks over HTTP
 npm run e2e:all   # + revocation (bumps the issuer epoch: revokes ALL credentials)
 pip install playwright && python test/browser_test.py   # real pages in Chrome or Edge
@@ -149,6 +178,12 @@ The browser test uses a virtual authenticator with PRF for the passkey vault, pr
 
 Set `ZKAGE_PORT_BASE` for both if the demo runs on other ports. The e2e test also reads `MOCKGOV_URL`, `ISSUER_URL`, `FORUM_URL` and `CELLAR_URL`.
 
+On a server in server mode, run the e2e test on the server itself against the internal ports, and give it the public site origins (they are the pseudonym context):
+
+```bash
+FORUM_URL=http://127.0.0.1:4002 CELLAR_URL=http://127.0.0.1:4004 ISSUER_URL=http://127.0.0.1:4000 MOCKGOV_URL=http://127.0.0.1:4003 FORUM_ORIGIN=https://forum.example.com CELLAR_ORIGIN=https://cellar.example.com npm run e2e
+```
+
 To start over, stop the demo, delete `data/`, and click **Delete this wallet** in the wallet.
 
 ## Changing the circuit
@@ -168,7 +203,9 @@ verifier/server.mjs    POST /challenges, POST /verify, GET /sites (demo transpar
 wallet/public/         wallet UI, consent popup, vault (passkey PRF / passphrase), agecheck.js SDK
 mockgov/main.go        POST /mock-id, GET /keys (ECDSA P-256), one document per person
 forum/main.go          demo relying party (templates/, static/)
-scripts/               dev launcher (npm start), wallet asset build
+scripts/               launcher (start.sh / npm start), wallet asset build
+deploy/                Caddyfile, systemd unit, .env example for server mode
+start.sh               Linux/macOS entry point: toolchain checks, then scripts/dev.mjs
 test/                  unit, circuit, e2e and browser tests
 docs/design.md         solution design
 ```
