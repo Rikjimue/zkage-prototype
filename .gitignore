@@ -8,3 +8,4 @@ wallet/public/zk/
 circuits/id_age/target/
 __pycache__/
 *.tmp
+.env

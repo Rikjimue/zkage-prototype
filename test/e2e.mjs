@@ -66,10 +66,15 @@ const present = (cred, siteId, challenge, disclose) => holderPresent({
   linkSecret: cred.linkSecret, secretProverBlind: cred.secretProverBlind, siteId, challenge, disclose
 }).then(p => ({issuer_id: cred.issuer_id, ...p}));
 
+// A site's pseudonym context is its public origin. In server mode the test
+// talks to the forums directly (FORUM_URL=http://127.0.0.1:4002) while their
+// origins are https://forum.<domain>: set FORUM_ORIGIN / CELLAR_ORIGIN.
+const ORIGIN = {[FORUM]: process.env.FORUM_ORIGIN ?? FORUM, [CELLAR]: process.env.CELLAR_ORIGIN ?? CELLAR};
+
 async function signup(site, username, cred, {minAge, proofSite, mutate} = {}) {
   const ch = await (await fetch(`${site}/api/age/challenge`)).json();
   minAge ??= ch.min_age;
-  let p = await present(cred, proofSite ?? site, ch.challenge, [`age_over_${minAge}`, 'expiry', 'issuer_epoch']);
+  let p = await present(cred, ORIGIN[proofSite ?? site], ch.challenge, [`age_over_${minAge}`, 'expiry', 'issuer_epoch']);
   if(mutate) p = mutate(p);
   const r = await post(`${site}/api/signup`, {username, challenge: ch.challenge, presentation: p});
   return {...r.body, status: r.status, presentation: p, challenge: ch.challenge};

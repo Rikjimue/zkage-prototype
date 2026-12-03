@@ -1,0 +1,27 @@
+# systemd unit for server mode.
+#   sudo useradd --system --home /opt/zkage --shell /usr/sbin/nologin zkage
+#   sudo chown -R zkage: /opt/zkage
+#   sudo cp deploy/zkage.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now zkage
+#   journalctl -u zkage -f
+[Unit]
+Description=ZK age verification demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zkage
+WorkingDirectory=/opt/zkage
+ExecStart=/opt/zkage/start.sh
+Restart=on-failure
+RestartSec=5
+# Go's build cache and npm's cache need a writable home.
+Environment=HOME=/opt/zkage
+# If node/go aren't in /usr/bin or /usr/local/go/bin, add their directories:
+# Environment=PATH=/opt/node/bin:/usr/local/go/bin:/usr/bin:/bin
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

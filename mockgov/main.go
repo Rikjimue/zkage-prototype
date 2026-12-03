@@ -60,6 +60,7 @@ type registry struct {
 
 func main() {
 	port := flag.String("port", "4003", "listen port")
+	host := flag.String("host", "", "interface to listen on (empty: all)")
 	dataDir := flag.String("data", "data", "directory for the signing key and document registry")
 	allowed := flag.String("allow-origin", "http://localhost:4001", "browser origin allowed to call this service (the wallet)")
 	flag.Parse()
@@ -125,8 +126,8 @@ func main() {
 		mux.ServeHTTP(w, r)
 	})
 
-	log.Printf("[mockgov] listening on http://localhost:%s", *port)
-	log.Fatal(http.ListenAndServe(":"+*port, handler))
+	log.Printf("[mockgov] listening on %s:%s", orLocalhost(*host), *port)
+	log.Fatal(http.ListenAndServe(*host+":"+*port, handler))
 }
 
 // issue returns this person's document, creating and signing it on first use.
@@ -228,6 +229,13 @@ func (reg *registry) save() error {
 		return err
 	}
 	return os.Rename(tmp, reg.file)
+}
+
+func orLocalhost(h string) string {
+	if h == "" {
+		return "localhost"
+	}
+	return h
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

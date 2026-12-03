@@ -1,0 +1,28 @@
+# Caddy reverse proxy for server mode. Caddy gets and renews the HTTPS
+# certificates itself. Needs DNS records for these five hosts pointing at
+# this server, and ports 80 and 443 open.
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   echo 'ZKAGE_DOMAIN=example.com' | sudo tee -a /etc/default/caddy   # or edit the hosts below
+#   sudo systemctl reload caddy
+#
+# HTTPS is required, not optional: browsers only allow passkeys and Web
+# Crypto on secure origins. Each site needs its own host because the wallet
+# must be a separate origin from every relying party.
+# The verifier (port 4010) stays private: only the forums call it.
+
+wallet.{$ZKAGE_DOMAIN} {
+	reverse_proxy 127.0.0.1:4001
+}
+issuer.{$ZKAGE_DOMAIN} {
+	reverse_proxy 127.0.0.1:4000
+}
+gov.{$ZKAGE_DOMAIN} {
+	reverse_proxy 127.0.0.1:4003
+}
+forum.{$ZKAGE_DOMAIN} {
+	reverse_proxy 127.0.0.1:4002
+}
+cellar.{$ZKAGE_DOMAIN} {
+	reverse_proxy 127.0.0.1:4004
+}

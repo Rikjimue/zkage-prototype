@@ -38,6 +38,6 @@ http.createServer((req, res) => {
     ? {'access-control-allow-origin': '*'}
     : {'content-security-policy': csp, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'};
   serveStatic(root, req, res, headers);
-}).listen(config.walletPort, () => {
+}).listen({port: config.walletPort, host: config.host}, () => {
   console.log(`[wallet] listening on ${config.walletOrigin}`);
 });

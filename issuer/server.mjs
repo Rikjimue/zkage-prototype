@@ -37,13 +37,13 @@ let govKey = null;
 async function loadGovKey() {
   for(let i = 0; ; i++) {
     try {
-      const k = await (await fetch(`${config.mockGovUrl}/keys`)).json();
+      const k = await (await fetch(`${config.mockGovInternalUrl}/keys`)).json();
       if(k.alg !== 'ES256' || !k.x || !k.y) throw new Error('unexpected key format');
       govKey = k;
-      console.log(`[issuer] trusting mock government key from ${config.mockGovUrl}`);
+      console.log(`[issuer] trusting mock government key from ${config.mockGovInternalUrl}`);
       return;
     } catch {
-      if(i === 0) console.log(`[issuer] waiting for mock government at ${config.mockGovUrl} ...`);
+      if(i === 0) console.log(`[issuer] waiting for mock government at ${config.mockGovInternalUrl} ...`);
       await new Promise(r => setTimeout(r, 1000));
     }
   }
@@ -136,7 +136,7 @@ const handlers = {
   // Revokes every older credential by moving to a new epoch. Issuance counts
   // are per epoch, so holders can get a replacement credential.
   'POST /admin/bump-epoch': async (req, res) => {
-    if(req.headers['x-admin-token'] !== config.adminToken) throw bad('forbidden', 403);
+    if(!config.adminToken || req.headers['x-admin-token'] !== config.adminToken) throw bad('forbidden', 403);
     S.epoch += 1;
     for(const e of Object.keys(S.issuances)) if(Number(e) < S.epoch) delete S.issuances[e];
     await store.save();
@@ -153,7 +153,7 @@ const server = http.createServer((req, res) => {
 // Clients that prove between requests can block their event loop for 15+ s;
 // a longer keep-alive stops them reusing a socket we already closed.
 server.keepAliveTimeout = 65_000;
-server.listen(config.issuerPort, () => {
+server.listen({port: config.issuerPort, host: config.host}, () => {
   console.log(`[issuer] listening on ${config.issuerUrl}`);
   loadGovKey();
 });

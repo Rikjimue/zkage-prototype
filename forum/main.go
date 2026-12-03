@@ -69,6 +69,7 @@ var usernameRe = regexp.MustCompile(`^[A-Za-z0-9_]{3,20}$`)
 
 func main() {
 	port := flag.String("port", "4002", "listen port")
+	host := flag.String("host", "", "interface to listen on (empty: all)")
 	name := flag.String("name", "Night Owls Forum", "site name")
 	tagline := flag.String("tagline", "Late-night talk for adults. 18+ only.", "site tagline")
 	minAge := flag.Int("min-age", 18, "minimum age (16, 18 or 21)")
@@ -125,7 +126,7 @@ func main() {
 	mux.HandleFunc("POST /api/logout", a.logout)
 
 	log.Printf("[forum] %s listening on %s (min age %d)", a.Name, a.Origin, a.MinAge)
-	log.Fatal(http.ListenAndServe(":"+*port, securityHeaders(mux)))
+	log.Fatal(http.ListenAndServe(*host+":"+*port, securityHeaders(mux)))
 }
 
 func securityHeaders(next http.Handler) http.Handler {
@@ -278,6 +279,7 @@ func (a *app) signup(w http.ResponseWriter, r *http.Request) {
 	a.mu.Unlock()
 
 	http.SetCookie(w, &http.Cookie{Name: "session", Value: token, Path: "/", HttpOnly: true,
+		Secure:   strings.HasPrefix(a.Origin, "https://"),
 		SameSite: http.SameSiteLaxMode, MaxAge: 30 * 24 * 3600})
 	log.Printf("[forum %s] new member %q (pseudonym %s…, %d/%d accounts)", a.Origin, key, v.Pseudonym[:10], v.AccountsUsed, v.AccountsMax)
 	writeJSON(w, 200, map[string]any{"ok": true, "username": key,

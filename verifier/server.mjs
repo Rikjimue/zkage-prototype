@@ -121,6 +121,6 @@ const server = http.createServer(route(handlers));
 // Clients that prove between requests can block their event loop for 15+ s;
 // a longer keep-alive stops them reusing a socket we already closed.
 server.keepAliveTimeout = 65_000;
-server.listen(config.verifierPort, () => {
+server.listen({port: config.verifierPort, host: config.host}, () => {
   console.log(`[verifier] listening on ${config.verifierUrl} for sites: ${config.sites.join(', ')}`);
 });
